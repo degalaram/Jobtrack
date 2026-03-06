@@ -1,0 +1,21 @@
+import { analyses, type InsertAnalysis, type Analysis } from "@shared/schema";
+import { db } from "./db";
+import { desc } from "drizzle-orm";
+
+export interface IStorage {
+  createAnalysis(analysis: InsertAnalysis): Promise<Analysis>;
+  getAnalyses(): Promise<Analysis[]>;
+}
+
+export class DatabaseStorage implements IStorage {
+  async createAnalysis(analysis: InsertAnalysis): Promise<Analysis> {
+    const [result] = await db.insert(analyses).values(analysis).returning();
+    return result;
+  }
+  
+  async getAnalyses(): Promise<Analysis[]> {
+    return await db.select().from(analyses).orderBy(desc(analyses.createdAt));
+  }
+}
+
+export const storage = new DatabaseStorage();
